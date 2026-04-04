@@ -38,13 +38,13 @@ async function run() {
     const usersCollection = tourBengalDB.collection("users");
     const tourBengalCollection = tourBengalDB.collection("tourPackages");
     const bookingsCollection = tourBengalDB.collection("bookings");
-    const messagesCollection = tourBengalDB.collection("contactMessages")
+    const messagesCollection = tourBengalDB.collection("contactMessages");
 
 
     app.post("/users", async(req, res) => {
       const email = req.body.email;
 
-      const userExist = await usersCollection.findOne(email);
+      const userExist = await usersCollection.findOne({email});
 
       if(userExist) {
          return res
@@ -55,7 +55,7 @@ async function run() {
       const user = req.body;
       const result = await usersCollection.insertOne(user);
       res.send(result);
-    })
+    });
 
     app.get("/packages", async (req, res) => {
       const cursor = tourBengalCollection.find();
