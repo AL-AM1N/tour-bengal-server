@@ -32,12 +32,30 @@ app.get("/", (req, res) => {
 async function run() {
   try {
     // Connect the client to the server
-    await client.connect();
+    //await client.connect();
 
     const tourBengalDB = client.db("tourBengalDB");
+    const usersCollection = tourBengalDB.collection("users");
     const tourBengalCollection = tourBengalDB.collection("tourPackages");
     const bookingsCollection = tourBengalDB.collection("bookings");
     const messagesCollection = tourBengalDB.collection("contactMessages")
+
+
+    app.post("/users", async(req, res) => {
+      const email = req.body.email;
+
+      const userExist = await usersCollection.findOne(email);
+
+      if(userExist) {
+         return res
+          .status(200)
+          .send({ message: "User already exists", inserted: false });
+      }
+
+      const user = req.body;
+      const result = await usersCollection.insertOne(user);
+      res.send(result);
+    })
 
     app.get("/packages", async (req, res) => {
       const cursor = tourBengalCollection.find();
@@ -54,7 +72,7 @@ async function run() {
       res.send(result);
     });
 
-    // add database related apis here
+    // add database related apis
     app.post("/packages", async (req, res) => {
       console.log("data in the server", req.body);
       const newPackage = req.body;
@@ -144,10 +162,10 @@ async function run() {
     });
 
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
-    console.log(
-      "Pinged your deployment. You successfully connected to MongoDB!",
-    );
+    // await client.db("admin").command({ ping: 1 });
+    // console.log(
+    //   "Pinged your deployment. You successfully connected to MongoDB!",
+    // );
   } finally {
     // Ensures that the client will close when you finish/error;
     //await client.close();
